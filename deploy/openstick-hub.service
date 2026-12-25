@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenStick Hub (Ultra-Lightweight Rust Server)
+After=network-online.target ModemManager.service NetworkManager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/openstick-hub serve --bind 0.0.0.0:80 --data-dir /var/lib/openstick-hub
+Restart=always
+RestartSec=3
+MemoryMax=48M
+Nice=5
+Environment=RUST_BACKTRACE=0
+Environment=TZ=Asia/Jakarta
+
+[Install]
+WantedBy=multi-user.target

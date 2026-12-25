@@ -1,0 +1,21 @@
+[Unit]
+Description=AdGuard Home: Network-level blocker
+ConditionFileIsExecutable=/opt/AdGuardHome/AdGuardHome
+After=syslog.target network-online.target NetworkManager.service
+
+[Service]
+StartLimitInterval=5
+StartLimitBurst=10
+ExecStart=/opt/AdGuardHome/AdGuardHome -s run -c /opt/AdGuardHome/AdGuardHome.yaml -w /opt/AdGuardHome
+WorkingDirectory=/opt/AdGuardHome
+Environment=GOMEMLIMIT=40MiB
+Environment=GOGC=40
+MemoryMax=64M
+Nice=5
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

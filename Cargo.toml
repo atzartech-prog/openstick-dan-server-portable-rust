@@ -1,0 +1,23 @@
+[package]
+name = "openstick-hub"
+version = "0.1.0"
+edition = "2021"
+description = "Ultra-lightweight Rust port of OpenStick Hub & Portable Mini Server"
+
+[dependencies]
+tiny_http = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bcrypt = "0.15"
+getrandom = "0.2"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+quick-xml = "0.36"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

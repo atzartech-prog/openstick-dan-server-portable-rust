@@ -1,0 +1,81 @@
+# Contoh konfigurasi AdGuard Home super-ringan untuk OpenStick (RAM ~317-378 MB).
+# Catatan: Biarkan AdGuard Home menjalankan Setup Wizard di http://<IP>:3000 pada
+# instalasi pertama agar Anda membuat username & password admin sendiri, ATAU salin
+# file ini ke /opt/AdGuardHome/AdGuardHome.yaml lalu ganti bagian `users` dengan
+# hash bcrypt milik Anda.
+http:
+  pprof:
+    port: 6060
+    enabled: false
+  address: 0.0.0.0:3000
+  session_ttl: 720h
+users: []
+auth_attempts: 5
+block_auth_min: 15
+http_proxy: ""
+language: id
+theme: dark
+dns:
+  bind_hosts:
+    - 0.0.0.0
+  port: 53
+  anonymize_client_ip: false
+  ratelimit: 20
+  refuse_any: true
+  upstream_dns:
+    - 1.1.1.1
+    - 8.8.8.8
+    - 9.9.9.9
+  bootstrap_dns:
+    - 1.1.1.1
+    - 8.8.8.8
+  all_servers: false
+  fastest_addr: false
+  cache_size: 1048576
+  cache_ttl_min: 60
+  cache_ttl_max: 86400
+  cache_optimistic: false
+  enable_dnssec: false
+  aaaa_disabled: false
+  blocking_mode: default
+  use_private_ptr_resolvers: false
+  local_ptr_upstreams: []
+tls:
+  enabled: false
+querylog:
+  enabled: true
+  file_enabled: false
+  interval: 6h
+  size_memory: 250
+statistics:
+  enabled: true
+  interval: 24h
+filters:
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+    name: AdGuard DNS filter
+    id: 1
+whitelist_filters: []
+user_rules: []
+dhcp:
+  enabled: false
+filtering:
+  blocking_ipv4: ""
+  blocking_ipv6: ""
+  protection_enabled: true
+  filtering_enabled: true
+  filters_update_interval: 72
+  safe_search:
+    enabled: false
+  safebrowsing_enabled: false
+  parental_enabled: false
+log:
+  enabled: true
+  file: ""
+  max_backups: 0
+  max_size: 10
+  max_age: 3
+  compress: false
+  local_time: false
+  verbose: false
+schema_version: 29

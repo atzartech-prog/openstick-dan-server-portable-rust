@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenStick Hub Rust — Mini Server Portable Ultra-Ringan (&lt; 1 MB RAM)</title>
+  <meta name="description" content="Ubah modem 4G USB Qualcomm MSM8916 (OpenStick) menjadi mini server Debian 24/7 super ringan dengan 1 binary Rust statis 1.1 MB dan konsumsi RAM ~0.9 MB.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>OpenStick Hub <span class="tag-rust">RUST</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#perbandingan">Benchmark</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#simulator">Simulator RAM</a>
+        <a href="#install">Instalasi</a>
+        <a href="#checklist">Checklist</a>
+        <a class="btn btn-sm btn-primary" href="https://github.com/atzartech-prog/openstick-dan-server-portable-rust" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">Qualcomm MSM8916 · Debian ARM64 · 100% Pure Rust</div>
+          <h1>Mini Server Portable 24/7 di Modem USB 4G — Cukup <span class="grad">0,9 MB RAM</span>.</h1>
+          <p class="lead">
+            Seluruh stack <strong>OpenStick Hub</strong> (Web Server, Dashboard, SIM/SMS/USSD/Call, Grafik SVG, RSS Reader, File Manager, PTY Web Terminal, SSH HUD, dan Panduan) kini menyatu dalam <strong>1 binary statis ARM64 berukuran 1,1 MB</strong>. Tanpa PHP, tanpa Lighttpd, tanpa cron eksternal.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install 1 Perintah &rarr;</a>
+            <a class="btn btn-ghost" href="#simulator">Coba Simulator RAM</a>
+            <a class="btn btn-ghost" href="https://github.com/atzartech-prog/openstick-dan-server-portable-rust" target="_blank" rel="noopener">Lihat Source Code</a>
+          </div>
+        </div>
+
+        <div class="stat-board">
+          <div class="stat-card">
+            <div class="stat-val ok">~0,9 MB</div>
+            <div class="stat-lbl">RAM Idle (RSS) di MSM8916</div>
+            <div class="stat-sub">vs ~22–35 MB versi PHP + Lighttpd</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val accent">1,1 MB</div>
+            <div class="stat-lbl">Single Static Binary</div>
+            <div class="stat-sub">aarch64-unknown-linux-musl (stripped)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val rust">0 Dep</div>
+            <div class="stat-lbl">Tanpa Runtime Eksternal</div>
+            <div class="stat-sub">0 PHP · 0 Lighttpd · 0 Node · 0 Docker</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val warn">1–2 W</div>
+            <div class="stat-lbl">Siap Nyala 24/7</div>
+            <div class="stat-sub">Cukup colok charger HP 5V / powerbank</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENCHMARK / COMPARISON -->
+    <section id="perbandingan" class="section">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Kenapa Diubah ke Rust?</h2>
+          <p>Modem OpenStick hanya memiliki RAM fisik ~317–378 MiB, CPU 4x Cortex-A53, dan eMMC 4–8 GB tanpa kipas. Semakin ringan aplikasinya, semakin dingin, awet, dan lega RAM untuk layanan lain seperti AdGuard Home &amp; Tailscale.</p>
+        </div>
+
+        <div class="card">
+          <div class="bar-compare">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <strong>OpenStick Hub (Rust Static)</strong>
+                <span class="ok">~0,9 MB RSS (1,1 MB binary)</span>
+              </div>
+              <div class="track"><div class="fill fill-ok" style="width: 3%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>Versi PHP (Lighttpd + 1x PHP-CGI + SQLite)</span>
+                <span class="accent">~25 MB RSS</span>
+              </div>
+              <div class="track"><div class="fill fill-ac" style="width: 14%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>Stack Berat (Node.js / Next.js + Docker + MariaDB)</span>
+                <span class="bad">~450+ MB (OOM Kill!)</span>
+              </div>
+              <div class="track"><div class="fill fill-bad" style="width: 100%"></div></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th>Stack PHP Lama</th>
+                  <th>Stack Rust Baru (<code>openstick-hub</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Web Server &amp; Runtime</strong></td>
+                  <td>Lighttpd + PHP 8.4 CGI + OPcache + FastCGI</td>
+                  <td><code>tiny_http</code> embedded dalam 1 binary Rust</td>
+                </tr>
+                <tr>
+                  <td><strong>Penyimpanan &amp; Auth</strong></td>
+                  <td>SQLite + PDO + Session file di disk</td>
+                  <td>Atomic JSON persistence (anti-korupsi) + bcrypt pure Rust</td>
+                </tr>
+                <tr>
+                  <td><strong>Web Terminal PTY</strong></td>
+                  <td>Daemon PHP + Unix socket + wrapper <code>script</code></td>
+                  <td>Native Linux PTY (<code>posix_openpt</code>) langsung di Rust</td>
+                </tr>
+                <tr>
+                  <td><strong>Collector &amp; RSS Auto-Fetch</strong></td>
+                  <td>2 cron job eksternal (spawn PHP berkala)</td>
+                  <td>2 background thread ringan built-in (5m &amp; 30m)</td>
+                </tr>
+                <tr>
+                  <td><strong>SSH Terminal HUD</strong></td>
+                  <td>Bash script + <code>awk</code>/<code>free</code>/<code>php</code></td>
+                  <td>Subcommand native <code>openstick-hub hud</code> (&lt; 10 ms)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FEATURES -->
+    <section id="fitur" class="section section-alt">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Semua Fitur 1:1 Dalam Satu Binary</h2>
+          <p>Pilih tab di bawah untuk melihat rincian tiap modul yang berjalan di dalam <code>openstick-hub</code>.</p>
+        </div>
+
+        <div class="feat-tabs" id="feat-tabs" role="tablist">
+          <button class="ftab active" data-feat="dash">Dashboard &amp; Wi-Fi</button>
+          <button class="ftab" data-feat="sim">SIM, SMS, USSD &amp; Call</button>
+          <button class="ftab" data-feat="mon">Grafik Monitoring SVG</button>
+          <button class="ftab" data-feat="rss">RSS Reader Tanpa Gambar</button>
+          <button class="ftab" data-feat="files">File Manager</button>
+          <button class="ftab" data-feat="term">Native PTY Terminal &amp; HUD</button>
+        </div>
+
+        <div class="card feat-stage" id="feat-stage"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE RAM SIMULATOR -->
+    <section id="simulator" class="section">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Simulator Anggaran RAM OpenStick</h2>
+          <p>Simulasikan kombinasi layanan pada kapasitas riil OpenStick (<strong>378 MB RAM usable + 256 MB ZRAM zstd</strong>) untuk melihat ruang lega yang dihasilkan versi Rust.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Pilih Layanan Aktif</h3>
+            <div id="ram-toggles"></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" type="button" id="preset-rust">Preset: Rust + AdGuard + Tailscale</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="preset-php">Preset: Stack PHP Lama</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="preset-heavy">Preset: Stack Berat (OOM)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Hasil Estimasi Resource</h3>
+            <div class="kv"><span>Total Estimasi RAM</span><strong id="sim-ram">0 MB</strong></div>
+            <div class="kv"><span>RAM Fisik Usable</span><strong>378 MB (+256 MB ZRAM)</strong></div>
+            <div class="kv"><span>Estimasi Sisa RAM Fisik</span><strong id="sim-free">0 MB</strong></div>
+            <div class="kv"><span>Status Kestabilan 24/7</span><strong id="sim-status">-</strong></div>
+            <div class="track track-lg"><div class="fill" id="sim-bar" style="width:0%"></div></div>
+            <div class="callout" id="sim-advice"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="install" class="section section-alt">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Cara Install di Modem OpenStick</h2>
+          <p>Tidak perlu install Rust/Cargo di modem! Binary statis ARM64 (1,1 MB) sudah disertakan di folder <code>dist/</code> lengkap dengan verifikasi <code>SHA256SUMS</code>.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="step-badge">Cara 1 · Paling Cepat (Direkomendasikan)</span>
+            <h3>Clone &amp; Install Instan di OpenStick</h3>
+            <p class="muted">Jalankan via SSH di perangkat OpenStick Debian ARM64:</p>
+            <div class="code-box">
+              <pre><code id="cmd-install">git clone https://github.com/atzartech-prog/openstick-dan-server-portable-rust.git
+cd openstick-dan-server-portable-rust
+sudo bash install.sh</code></pre>
+              <button class="copy-btn" data-copy="cmd-install">Salin</button>
+            </div>
+            <p class="muted">Ingin sekalian pasang <strong>AdGuard Home (DNS :53, UI :3000)</strong> + <strong>Tailscale</strong> auto-start?</p>
+            <div class="code-box">
+              <pre><code id="cmd-addons">sudo bash install.sh --with-addons</code></pre>
+              <button class="copy-btn" data-copy="cmd-addons">Salin</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="step-badge step-alt">Cara 2 · Build Sendiri di PC</span>
+            <h3>Cross-Compile Pure Rust ke ARM64</h3>
+            <p class="muted">100% pure Rust tanpa cross-compiler C eksternal (cukup <code>rust-lld</code> bawaan Rust):</p>
+            <div class="code-box">
+              <pre><code id="cmd-build">git clone https://github.com/atzartech-prog/openstick-dan-server-portable-rust.git
+cd openstick-dan-server-portable-rust
+rustup target add aarch64-unknown-linux-musl
+cargo build --release --target aarch64-unknown-linux-musl</code></pre>
+              <button class="copy-btn" data-copy="cmd-build">Salin</button>
+            </div>
+            <p class="muted">Output binary statis ada di <code>target/aarch64-unknown-linux-musl/release/openstick-hub</code> (~1,1 MB).</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Setelah Instalasi Selesai</h3>
+          <div class="grid-3">
+            <div class="mini-box">
+              <strong>1. Setup Akun Admin</strong>
+              <p>Buka <code>http://192.168.5.1/</code> (USB) atau <code>http://192.168.4.1/</code> (Hotspot) untuk membuat akun admin pertama (bcrypt).</p>
+            </div>
+            <div class="mini-box">
+              <strong>2. Panduan &amp; Telemetry</strong>
+              <p>Buka <code>http://192.168.5.1/guide/</code> untuk panduan flashing, simulator RAM, dan metrik perangkat secara live.</p>
+            </div>
+            <div class="mini-box">
+              <strong>3. SSH HUD &amp; AdGuard</strong>
+              <p>Ketik <code>hud</code> di terminal SSH. Jika memakai <code>--with-addons</code>, buka AdGuard UI di port <code>:3000</code> dan jalankan <code>sudo tailscale up</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST -->
+    <section id="checklist" class="section">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Checklist Setup Mini Server Portable</h2>
+          <p>Tandai progres instalasi OpenStick Anda (tersimpan otomatis di browser menggunakan <code>localStorage</code>).</p>
+        </div>
+
+        <div class="card">
+          <div class="chk-head">
+            <div>
+              <strong>Progres Anda: <span id="chk-prog" class="ok">0 / 8</span></strong>
+            </div>
+            <button class="btn btn-sm btn-ghost" type="button" id="chk-reset">Reset Checklist</button>
+          </div>
+          <div class="track"><div class="fill fill-ok" id="chk-bar" style="width:0%"></div></div>
+          <div id="chk-list" class="chk-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>OpenStick Hub — Rust Edition</strong>
+        <span class="muted"> · Pure HTML, CSS &amp; Vanilla JS · Zero External Dependencies</span>
+      </div>
+      <div>
+        <a href="https://github.com/atzartech-prog/openstick-dan-server-portable-rust" target="_blank" rel="noopener">Repository Rust</a>
+        ·
+        <a href="https://github.com/atzartech-prog/openstick-dan-server-portable" target="_blank" rel="noopener">Repository Asli (PHP)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
